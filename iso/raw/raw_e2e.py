@@ -2313,6 +2313,9 @@ class Harness:
             check=False))
         if self.baseline_preinstalls is None:
             self.baseline_preinstalls = preinstalls
+        elif self.baseline_preinstalls and not preinstalls:
+            raise Fail(f"{phase}: Flatpaks: read no preinstall.d entries, but the baseline listed "
+                       f"{len(self.baseline_preinstalls)}")
         self.dropped_preinstalls |= self.baseline_preinstalls - preinstalls
         installed = self.ssh("root", "flatpak list --system --app --columns=application", check=False).split()
         self.save(f"flatpaks-{slug(phase)}.txt", "\n".join(installed) + "\n\n" + self.ssh(
