@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07",
+  "generated_at": "2026-12-10",
   "generator": "scripts/generate-site-data.py",
   "groups": [
     {
@@ -228,7 +228,6 @@
         "gstreamer-plugins-rs",
         "gstreamer1-plugin-dav1d",
         "gstreamer1-plugin-libav",
-        "gstreamer1-plugin-openh264",
         "gstreamer1-plugins-bad-free",
         "gstreamer1-plugins-bad-free-libs",
         "gstreamer1-plugins-base-tools",
@@ -328,7 +327,6 @@
         "open-vm-tools",
         "openal-soft",
         "openconnect",
-        "openh264",
         "openldap-clients",
         "opensc",
         "openvpn",
@@ -491,7 +489,7 @@
     }
   ],
   "totals": {
-    "installed": 434,
+    "installed": 432,
     "unavailable": 5
   },
   "unavailable": [
