@@ -170,6 +170,19 @@ rm -f /usr/share/applications/system-update.desktop \
 # from the app grid bypasses syncthing.service and the Sync Folder toggle.
 rm -f /usr/share/applications/syncthing-start.desktop \
     /usr/share/applications/syncthing-ui.desktop
+# The emoji-picker RPM's launcher: Dakota ships it hidden; the program stays
+# (#2591). The key goes right under [Desktop Entry], since appended at the end
+# of the file it would belong to whichever group comes last.
+EMOJI_PICKER_DESKTOP=/usr/share/applications/emoji-picker.desktop
+if [ ! -f "${EMOJI_PICKER_DESKTOP}" ]; then
+    echo "ERROR: ${EMOJI_PICKER_DESKTOP} is missing -- re-check the emoji-picker launcher (#2591)" >&2
+    exit 1
+fi
+sed -i -e '/^NoDisplay=/d' -e '/^\[Desktop Entry\]$/a NoDisplay=true' "${EMOJI_PICKER_DESKTOP}"
+if ! grep -qx 'NoDisplay=true' "${EMOJI_PICKER_DESKTOP}"; then
+    echo "ERROR: ${EMOJI_PICKER_DESKTOP} has no [Desktop Entry] header -- NoDisplay=true did not land (#2591)" >&2
+    exit 1
+fi
 
 # Bluefin's Brewfile and Bazaar preinstall hook need the Flathub remote before
 # first boot. Keep this as a .flatpakrepo descriptor so the remote is available

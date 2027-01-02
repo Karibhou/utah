@@ -45,6 +45,10 @@ class FlathubDescriptorIntegrityTests(unittest.TestCase):
             "DefaultZone=public\nIPv6_rpfilter=strict\nFirewallBackend=nftables\n"
         )
         (firewalld / "firewalld.conf").symlink_to("firewalld-standard.conf")
+        # The emoji-picker launcher the script hides (#2591).
+        applications = self.root / "usr/share/applications"
+        applications.mkdir(parents=True)
+        (applications / "emoji-picker.desktop").write_text("[Desktop Entry]\nName=Emoji Picker\n")
         uupd = self.root / "tmp/uupd"
         uupd.mkdir(parents=True)
         (uupd / "uupd").write_text("#!/bin/sh\nexit 0\n")

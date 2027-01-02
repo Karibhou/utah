@@ -6,6 +6,10 @@ contract names, as Dakota does.
 """
 
 import fnmatch
+import os
+import re
+import subprocess
+import tempfile
 import tomllib
 import unittest
 from pathlib import Path
@@ -212,6 +216,28 @@ class ServiceMaskParityTests(unittest.TestCase):
             "    /usr/share/applications/syncthing-ui.desktop\n",
             services,
         )
+
+    def test_emoji_picker_launcher_is_hidden(self):
+        # Dakota hides the Emoji Picker menu entry (#2591). The key must land
+        # in [Desktop Entry], not in a later action group.
+        services = (ROOT / "scripts/configure-services.sh").read_text()
+        command = re.search(r'(?m)^sed -i .* "\$\{EMOJI_PICKER_DESKTOP\}"$', services)
+        self.assertIsNotNone(command)
+        with tempfile.TemporaryDirectory() as directory:
+            launcher = Path(directory) / "emoji-picker.desktop"
+            launcher.write_text(
+                "[Desktop Entry]\nName=Emoji Picker\nNoDisplay=false\n"
+                "[Desktop Action x]\nName=x\n"
+            )
+            subprocess.run(
+                ["bash", "-c", command.group()], check=True,
+                env={**os.environ, "EMOJI_PICKER_DESKTOP": str(launcher)},
+            )
+            self.assertEqual(
+                launcher.read_text(),
+                "[Desktop Entry]\nNoDisplay=true\nName=Emoji Picker\n"
+                "[Desktop Action x]\nName=x\n",
+            )
 
     def test_sysprofd_and_erofs_utils_ship_native(self):
         # Dakota ships Sysprof's host daemon and erofs-utils (#1361, #1360).
