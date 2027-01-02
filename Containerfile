@@ -362,7 +362,8 @@ ARG GNOME_EXTENSION_PROVENANCE
 # Production images keep SSH closed; local VM diagnostics can opt in with
 # ENABLE_SSHD=1, following tunaOS's debug-image convention.
 ARG ENABLE_SSHD=0
-# This pinned release is bumped by hand: no Renovate manager tracks it.
+# This pinned release is bumped by hand: Renovate only lists newer releases on
+# the Dependency Dashboard (renovate.json).
 # The version follows Dakota's elements/bluefin/uupd.bst (its x86_64 source),
 # so bump it when Dakota does. UUPD_SHA256 is the x86_64 tarball digest from
 # the release's published uupd_<version>_checksums.txt; a mutable download

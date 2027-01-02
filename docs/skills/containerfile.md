@@ -62,7 +62,10 @@ stage still costs a full layer commit. More rules that the build depends on:
 - External executable release assets (such as `uupd`) are pinned by version
   and verified with explicit sha256 checksums (`UUPD_SHA256`) before
   extraction. `UUPD_VERSION` follows Dakota's `elements/bluefin/uupd.bst`
-  and is bumped by hand with `UUPD_SHA256` (no Renovate manager tracks it).
+  and is bumped by hand with `UUPD_SHA256`. Renovate lists newer versions of
+  uupd, the NVIDIA driver (within its branch) and v4l2loopback on the
+  Dependency Dashboard, and opens a PR only when someone ticks one there. That
+  PR moves the version alone; update the SHA-256 beside it in the same PR.
   The units come from the factory's `dakota-config-uupd` package, not from
   the release; see `docs/skills/desktop-contract/references/uupd.md`.
 - `COMMON_IMAGE_SHA` follows Common's latest published image: Renovate's regex

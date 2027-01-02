@@ -3,6 +3,12 @@
   "extends": [
     "local>projectbluefin/renovate-config"
   ],
+  "customDatasources": {
+    "nvidia-driver": {
+      "defaultRegistryUrlTemplate": "https://download.nvidia.com/XFree86/Linux-x86_64/",
+      "format": "html"
+    }
+  },
   "customManagers": [
     {
       "customType": "regex",
@@ -69,6 +75,45 @@
       "matchStrings": [
         "# renovate: datasource=(?<datasource>[^\\s]+) depName=(?<depName>[^\\s]+)\\r?\\n\\s+\\w+: \"(?<currentValue>[^\"]+)\""
       ]
+    },
+    {
+      "customType": "regex",
+      "description": "Reports newer NVIDIA drivers for scripts/install-nvidia.sh. The script's comments are part of the kernel cache key, so the pin is matched as written instead of through a '# renovate:' comment. Versions have leading zeros (595.99.02), which semver rejects, hence regex versioning.",
+      "managerFilePatterns": [
+        "/^scripts/install-nvidia\\.sh$/"
+      ],
+      "matchStrings": [
+        "(?:^|\\r?\\n)driver_version=\"\\$\\{UTAH_NVIDIA_DRIVER_VERSION:-(?<currentValue>\\d+\\.\\d+(?:\\.\\d+)?)\\}\""
+      ],
+      "depNameTemplate": "nvidia-driver",
+      "datasourceTemplate": "custom.nvidia-driver",
+      "extractVersionTemplate": "^(?<version>\\d+\\.\\d+(?:\\.\\d+)?)/?$",
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?$"
+    },
+    {
+      "customType": "regex",
+      "description": "Reports newer uupd releases. The pin follows Dakota's on purpose; this only lists what is newer.",
+      "managerFilePatterns": [
+        "/^Containerfile$/"
+      ],
+      "matchStrings": [
+        "(?:^|\\r?\\n)ARG UUPD_VERSION=(?<currentValue>v\\d+\\.\\d+\\.\\d+)(?:\\r?\\n|$)"
+      ],
+      "depNameTemplate": "ublue-os/uupd",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "Reports newer v4l2loopback tags. Upstream publishes tags without GitHub releases, and the pin omits the tag's v.",
+      "managerFilePatterns": [
+        "/^scripts/install-v4l2loopback\\.sh$/"
+      ],
+      "matchStrings": [
+        "(?:^|\\r?\\n)V4L2LOOPBACK_VERSION=\"\\$\\{UTAH_V4L2LOOPBACK_VERSION:-(?<currentValue>\\d+\\.\\d+\\.\\d+)\\}\""
+      ],
+      "depNameTemplate": "v4l2loopback/v4l2loopback",
+      "datasourceTemplate": "github-tags",
+      "extractVersionTemplate": "^v(?<version>\\d+\\.\\d+\\.\\d+)$"
     }
   ],
   "packageRules": [
@@ -170,6 +215,35 @@
       ],
       "additionalBranchPrefix": "human-merge-paths-",
       "automerge": false
+    },
+    {
+      "description": "Report only (#2602): newer versions of these hand-updated programs are listed on the Dependency Dashboard, and no PR opens until someone ticks one. Renovate cannot compute the SHA-256 pinned beside each version, so its PR fails the build until a person updates it.",
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchDepNames": [
+        "nvidia-driver",
+        "ublue-os/uupd",
+        "v4l2loopback/v4l2loopback"
+      ],
+      "dependencyDashboardApproval": true,
+      "automerge": false,
+      "prBodyNotes": [
+        "This PR changes the version only. Update the SHA-256 pinned next to it in the same PR, or the build fails."
+      ]
+    },
+    {
+      "description": "Keep the NVIDIA driver inside its branch (the major number). Changing branch is a decision made by hand.",
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchDepNames": [
+        "nvidia-driver"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
     }
   ]
 }
